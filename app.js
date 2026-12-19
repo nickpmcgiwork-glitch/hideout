@@ -557,7 +557,7 @@ for (let i = 0; i < SM; i++) {
 }
 
 /* ---------- dust lit by beams ---------- */
-const N = mobile ? 1400 : 3600;
+const N = mobile ? 4000 : 12000;
 const dPos = new Float32Array(N * 3), dSeed = new Float32Array(N);
 for (let i = 0; i < N; i++) {
   let p;
@@ -577,7 +577,7 @@ const dustMat = new THREE.ShaderMaterial({
     void main(){
       vec3 p = position;
       float kind = fract(seed * 73.13);              // <.12 боке, .12-.19 мікроіскри, решта чіткі пилинки
-      float spark = step(.12, kind) * step(kind, .19), bokeh = step(kind, .12);
+      float spark = step(kind, .05), bokeh = 0.;  // боке прибрано (Mykola: лише дрібні чіткі частинки)
       p.y += spark * mod(uT * .35 * (.5 + seed), 3.);
       p.x += sin(uT * .11 + seed * 40.) * .5 + sin(uT * .37 + seed * 9.) * .08;
       p.y += mod(uT * .04 * (.2 + seed) + seed * 9., 9.) - 4.5 + sin(uT * .5 + seed * 13.) * .05;
@@ -596,13 +596,13 @@ const dustMat = new THREE.ShaderMaterial({
       vK = bokeh;
       vec4 mv = modelViewMatrix * vec4(p, 1.);
       gl_Position = projectionMatrix * mv;
-      float sz = mix(1. + seed * 2.2, 14. + seed * 22., bokeh) * mix(1., .7, spark);
+      float sz = (.7 + seed * 1.3) * mix(1., .8, spark);
       gl_PointSize = min(sz * uPR * (12. / -mv.z), 90. * uPR);
     }`,
   fragmentShader: `varying vec3 vC; varying float vK; void main(){ float d = length(gl_PointCoord - .5);
-    float sharp = smoothstep(.5, .0, d);
+    float sharp = smoothstep(.5, .15, d);
     float bk = smoothstep(.5, .44, d) * (.55 + .45 * smoothstep(.25, .46, d));   // диск боке зі світлішим краєм
-    float a = mix(sharp, bk, vK); gl_FragColor = vec4(vC * a * .55, 1.); }`,
+    float a = mix(sharp, bk, vK); gl_FragColor = vec4(vC * a * .8, 1.); }`,
 });
 scene.add(new THREE.Points(dGeo, dustMat));
 

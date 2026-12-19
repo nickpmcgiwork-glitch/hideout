@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хайдаут — мерч</title>
+<meta name="description" content="Мерч гурту Хайдаут: футболки, шкарпетки, стікери.">
+<meta name="theme-color" content="#050505">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="intro-on">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><i></i></div>
+
+<header class="top">
+  <a class="mark glass-pill" href="#intro" aria-label="Хайдаут, на початок">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#hd-mark"/></svg><span>ХАЙДАУТ</span>
+  </a>
+  <nav class="eq glass-pill" id="eq" aria-label="Розділи сторінки">
+    <div class="eq-bars" id="eqBars"></div>
+    <a class="sr" href="#p-obrii">Футболка АВС123</a><a class="sr" href="#p-sun">Футболка АВС124</a>
+    <a class="sr" href="#p-socks">Шкарпетки</a><a class="sr" href="#p-stickers">Стікерпак</a><a class="sr" href="#encore">Кошик і соцмережі</a>
+  </nav>
+  <div class="top-r">
+    <button class="icon-btn glass-pill btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Увімкнути трек «Жити в моменті»">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 9.5c1 .7 1.5 1.5 1.5 2.5s-.5 1.8-1.5 2.5"/><path class="w2" d="M18.5 7c1.8 1.3 2.7 3 2.7 5s-.9 3.7-2.7 5"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5"/></svg>
+    </button>
+    <button class="cart-btn glass-pill btn" id="cartBtn" type="button" aria-haspopup="dialog" aria-controls="cart">Кошик <b id="cartCount">0</b></button>
+  </div>
+</header>
+
+<main id="scroll">
+  <section id="intro" class="sec sec-intro" data-k="0">
+    <div class="intro-copy">
+      <p class="kicker mono"><span class="rec"></span>LIVE · #merch</p>
+      <h1 class="title">ХАЙДАУТ</h1>
+    </div>
+    <span class="scroll-line" aria-hidden="true"></span>
+  </section>
+
+  <section id="manifest" class="sec sec-manifest" data-k="1">
+    <div class="manifest-box">
+      <p class="m-line">Купуй.</p>
+      <p class="m-line">Підтримуй <em>українське.</em></p>
+      <p class="m-line">Слухай <em>українське.</em></p>
+    </div>
+  </section>
+
+  <section id="p-obrii" class="sec sec-product" data-k="2" data-product="obrii"></section>
+  <section id="p-sun" class="sec sec-product" data-k="3" data-product="sun"></section>
+  <section id="p-socks" class="sec sec-product" data-k="4" data-product="socks"></section>
+  <section id="p-stickers" class="sec sec-product" data-k="5" data-product="stickers"></section>
+
+  <section id="encore" class="sec sec-encore" data-k="6">
+    <div class="encore-copy">
+      <svg class="encore-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#hd-mark"/></svg>
+      <h2 class="title sm">ХАЙДАУТ</h2>
+      <button class="btn btn-red" type="button" data-open-cart>Відкрити кошик</button>
+      <div class="socials">
+        <a class="soc glass-pill btn" href="https://www.instagram.com/hideout_band_/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" class="fill"/></svg>Instagram</a>
+        <a class="soc glass-pill btn" href="https://t.me/hideout_band" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2.2M21 4l-3 16-9-6.8M21 4L9 13.2V19l3-3.4"/></svg>Telegram</a>
+        <a class="soc glass-pill btn" href="https://open.spotify.com/track/0HZMyV2j38gTAUGX6NlRRR" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.6c2.5-.7 5.2-.4 7.3.8M8.6 15.4c2-.5 3.9-.3 5.5.6"/></svg>Spotify</a>
+      </div>
+    </div>
+    <footer class="foot mono">© Хайдаут · Київ · 50.4501° N, 30.5234° E</footer>
+  </section>
+</main>
+
+<template id="tpl-product">
+  <article class="panel glass">
+    <p class="p-num mono"></p>
+    <h2 class="p-title"></h2>
+    <div class="p-row p-variants" role="radiogroup"></div>
+    <div class="p-row p-sizes" role="radiogroup"></div>
+    <div class="p-bottom">
+      <p class="p-price mono"></p>
+      <button class="btn btn-red p-add" type="button">Додати в кошик</button>
+    </div>
+    <p class="p-msg mono" role="status" aria-live="polite"></p>
+    <img class="p-fallback" alt="" loading="lazy">
+  </article>
+</template>
+
+<div class="drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+  <div class="drawer-bg" data-close-cart></div>
+  <div class="drawer-box glass">
+    <div class="drawer-head">
+      <h2 id="cartTitle" tabindex="-1">Кошик</h2>
+      <button class="x btn glass-pill" type="button" data-close-cart aria-label="Закрити кошик">×</button>
+    </div>
+    <div id="cartList" class="cart-list"></div>
+    <p id="cartEmpty" class="cart-empty mono">Порожньо</p>
+    <form id="orderForm" class="order" novalidate>
+      <label>Ім’я<input name="name" autocomplete="name" required maxlength="60"></label>
+      <label>Instagram, Telegram або телефон<input name="contact" required maxlength="80"></label>
+      <label>Місто і відділення пошти <small>(необов’язково)</small><input name="city" maxlength="120"></label>
+      <label>Коментар <small>(необов’язково)</small><input name="comment" maxlength="300"></label>
+      <label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="form-err mono" id="formErr" role="alert"></p>
+      <button class="btn btn-red wide" type="submit" id="sendBtn">Надіслати замовлення</button>
+    </form>
+    <div id="orderOk" class="order-ok" hidden>
+      <p class="ok-title">Замовлення надіслано</p>
+      <p class="mono small" id="orderNo"></p>
+      <button class="btn btn-ghost" type="button" data-close-cart>Закрити</button>
+    </div>
+    <div id="orderDone" class="order-done" hidden>
+      <p class="mono small" id="doneNote"></p>
+      <textarea id="orderText" readonly rows="8" aria-label="Текст замовлення"></textarea>
+      <div class="done-row">
+        <button class="btn btn-red" type="button" id="copyOrder">Скопіювати</button>
+        <a class="btn btn-ghost" id="dmLink" target="_blank" rel="noopener">Instagram</a>
+        <a class="btn btn-ghost" id="tgLink" target="_blank" rel="noopener">Telegram</a>
+        <button class="btn btn-ghost" type="button" id="backToForm">Назад</button>
+      </div>
+      <p class="mono small" id="copyMsg" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+<p class="coords mono" aria-label="Київ"><i></i>50°27′00″N · 30°31′24″E · KYIV</p>
+<div class="player glass" id="player"><div id="spotifyEmbed"></div></div>
+
+<div class="loader" id="loader"><i></i></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="hd-mark" fill="currentColor">
+      <polygon points="23,9 29.5,9 64.6,85.5 58.1,85.5"/><polygon points="43,9 49.5,9 84,86 77.5,86"/>
+      <polygon points="43,9 49.5,9 42,24 35.5,24"/><polygon points="25,48 76,48 81,58 13,58"/>
+      <polygon points="5,79 61,79 63,85.5 2,85.5"/>
+    </g>
+  </defs>
+</svg>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

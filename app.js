@@ -362,7 +362,7 @@ const ledMat = new THREE.MeshBasicMaterial({ color: RED, toneMapped: false });
 const edge = new THREE.Mesh(new THREE.BoxGeometry(24, .025, .025), ledMat); edge.position.set(0, .013, 3.4); scene.add(edge);
 const metal = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .45, metalness: .85 });
 const truss = new THREE.Group(); scene.add(truss);
-[[7.6, 3.4], [7.6, 2.9], [7.6, -2.6], [7.6, -3.1]].forEach(([y, z]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(24, .07, .07), metal); b.position.set(0, y, z); truss.add(b); });
+[[11.55, 3.9], [11.55, 3.4], [11.55, -3.1], [11.55, -3.6]].forEach(([y, z]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(24, .07, .07), metal); b.position.set(0, y, z); truss.add(b); });
 
 /* ---------- hero: photo split into depth layers ---------- */
 const PW = 16, PH = 10.67, PZ = -6, PY = 5.0, DZ_PEOPLE = 2.4, DZ_BEAM = 1.1;
@@ -383,13 +383,13 @@ const beamMat = color => new THREE.ShaderMaterial({
     void main(){
       float f = abs(dot(normalize(vN), normalize(vV)));
       float along = 1. - vUv.y;                       // 0 біля лампи, 1 на підлозі
-      float edge = pow(f, 1.8);
+      float edge = pow(f, 2.6) * .7;                 // м'якший край, без «мультяшного» контуру
       float fall = 1. / (1. + along * along * 3.5);    // світло розсіюється з відстанню
       float n1 = texture2D(uSmoke, vW.xy * .09 + vec2(uT * .012, uT * .02)).r;
       float n2 = texture2D(uSmoke, vW.zy * .13 - vec2(uT * .02, uT * .008)).r;
-      float smoke = .45 + 1.1 * n1 * n2 + .35 * n1;
-      float core = smoothstep(.6, 1., f) * .5;
-      float a = (edge + core) * fall * smoke * uI * .3 * smoothstep(0., .05, along) * (1. - smoothstep(.92, 1., along) * .6);
+      float smoke = .3 + 1.5 * n1 * n2 + .3 * n1;
+      float core = smoothstep(.25, 1., f) * .55;
+      float a = (edge + core) * fall * smoke * uI * .3 * smoothstep(0., .22, along) * (1. - smoothstep(.88, 1., along) * .7);
       gl_FragColor = vec4(uColor * a, 1.);
     }`,
 });
@@ -490,8 +490,8 @@ PRODUCTS.forEach((p, i) => {
   const box = new THREE.Mesh(new THREE.BoxGeometry(2.5, .55, 1.6), rm); box.position.y = .275; box.castShadow = box.receiveShadow = true; riser.add(box);
   const strip = new THREE.Mesh(new THREE.BoxGeometry(2.5, .02, .02), ledMat.clone()); strip.position.set(0, .55, .8); riser.add(strip);
   const strip2 = strip.clone(); strip2.position.set(0, .02, .81); riser.add(strip2);
-  const front = rig(0xfff3e6, new THREE.Vector3(p.x + .7, 7.55, 3.4), new THREE.Vector3(p.x, .55, .25), { shadow: true, angle: .3, r: 2.3, power: 210 });
-  const back = rig(0xffffff, new THREE.Vector3(p.x - .5, 7.55, -2.85), new THREE.Vector3(p.x + .2, 0, 1.9), { angle: .26, r: 2.0, power: 120, light: !mobile });
+  const front = rig(0xfff3e6, new THREE.Vector3(p.x + .7, 11.5, 3.9), new THREE.Vector3(p.x, .55, .25), { shadow: true, angle: .2, r: 2.3, power: 620 });
+  const back = rig(0xffffff, new THREE.Vector3(p.x - .5, 11.5, -3.4), new THREE.Vector3(p.x + .2, 0, 1.9), { angle: .18, r: 2.0, power: 230, light: !mobile });
   const it = { p, i, g, mesh, mat, halo, haloMat, refl, rmat, riser, strip, strip2, front, back, w: 1, h: p.h, phase: i * 1.7, rev: 0, revT: 0, hit: new THREE.Vector2(.5, .5), hitT: new THREE.Vector2(.5, .5), rim: 0 };
   items.push(it);
   applyVariant(it, v0);
@@ -530,7 +530,7 @@ function setVariant(p, v) {
   const fb = $(`.panel[data-id="${p.id}"] .p-fallback`); if (fb) fb.src = A[v.img];
 }
 
-const center = rig(CONFIG.red, new THREE.Vector3(0, 7.55, 2.95), new THREE.Vector3(0, 0, .8), { angle: .42, power: 260, r: 3.6 });
+const center = rig(CONFIG.red, new THREE.Vector3(0, 11.5, 3.4), new THREE.Vector3(0, 0, .8), { angle: .29, power: 500, r: 3.6 });
 const rigs = [center, ...items.flatMap(it => [it.front, it.back])];
 
 /* ---------- smoke ---------- */
@@ -573,9 +573,12 @@ const dustMat = new THREE.ShaderMaterial({
   uniforms: { uT: { value: 0 }, uPR: { value: DPR }, uBase: { value: .05 }, uBP: { value: Array.from({ length: NB }, () => new THREE.Vector3()) }, uBD: { value: Array.from({ length: NB }, () => new THREE.Vector3(0, -1, 0)) },
     uBC: { value: new Float32Array(NB).fill(.95) }, uBI: { value: new Float32Array(NB) }, uBCol: { value: Array.from({ length: NB }, () => new THREE.Color()) } },
   vertexShader: `attribute float seed; uniform float uT, uPR, uBase; uniform vec3 uBP[${NB}], uBD[${NB}], uBCol[${NB}]; uniform float uBC[${NB}], uBI[${NB}];
-    varying vec3 vC;
+    varying vec3 vC; varying float vK;
     void main(){
       vec3 p = position;
+      float kind = fract(seed * 73.13);              // <.12 боке, .12-.19 мікроіскри, решта чіткі пилинки
+      float spark = step(.12, kind) * step(kind, .19), bokeh = step(kind, .12);
+      p.y += spark * mod(uT * .35 * (.5 + seed), 3.);
       p.x += sin(uT * .11 + seed * 40.) * .5 + sin(uT * .37 + seed * 9.) * .08;
       p.y += mod(uT * .04 * (.2 + seed) + seed * 9., 9.) - 4.5 + sin(uT * .5 + seed * 13.) * .05;
       p.z += cos(uT * .09 + seed * 21.) * .4;
@@ -587,11 +590,19 @@ const dustMat = new THREE.ShaderMaterial({
         lit += uBCol[i] * inCone * uBI[i] * 1.8 / (1. + L * .12);
       }
       vC = lit * (.35 + .65 * seed);
+      float tw = .5 + .5 * sin(uT * (6. + seed * 9.) + seed * 50.);
+      vC = mix(vC, (vec3(1., .55, .3) * (.6 + lit * .8)) * tw * 1.6, spark);     // теплі іскри мерехтять
+      vC *= mix(1., .32, bokeh);
+      vK = bokeh;
       vec4 mv = modelViewMatrix * vec4(p, 1.);
       gl_Position = projectionMatrix * mv;
-      gl_PointSize = (1. + seed * 2.6) * uPR * (12. / -mv.z);
+      float sz = mix(1. + seed * 2.2, 14. + seed * 22., bokeh) * mix(1., .7, spark);
+      gl_PointSize = min(sz * uPR * (12. / -mv.z), 90. * uPR);
     }`,
-  fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .0, d); gl_FragColor = vec4(vC * a * .55, 1.); }',
+  fragmentShader: `varying vec3 vC; varying float vK; void main(){ float d = length(gl_PointCoord - .5);
+    float sharp = smoothstep(.5, .0, d);
+    float bk = smoothstep(.5, .44, d) * (.55 + .45 * smoothstep(.25, .46, d));   // диск боке зі світлішим краєм
+    float a = mix(sharp, bk, vK); gl_FragColor = vec4(vC * a * .55, 1.); }`,
 });
 scene.add(new THREE.Points(dGeo, dustMat));
 
@@ -668,11 +679,11 @@ function layout() {
   people.scale.set((x1 - x0) / W * PW * s, (y1 - y0) / H * PH * s, 1);
   // передній план
   const fd = 1.3, fh = 2 * fd * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), fw = fh * aspect;
-  const cw = Math.max(fw * 1.5, fh * 1.6);
-  fgCrowd.scale.set(cw, cw * 900 / 2400, 1);
-  fgCrowd.position.set(0, -fh / 2 + fgCrowd.scale.y * .36, -fd);
+  const cw = Math.max(fw * 1.2, fh * 1.4);
+  fgCrowd.scale.set(cw, cw * 600 / 2400, 1);
+  fgCrowd.position.set(0, -fh / 2 + fgCrowd.scale.y * .3, -fd);   // голови займають лише нижню ~чверть кадру
   fgDesk.scale.set(fw * 1.3, fw * 1.3 * 520 / 2400, 1);
-  fgDesk.position.set(0, -fh / 2 + fgDesk.scale.y * .28, -fd);
+  fgDesk.position.set(0, -fh / 2 + fgDesk.scale.y * .08, -fd);   // менший: видно лише верхній край пульта
 }
 addEventListener('resize', layout);
 layout();
@@ -874,7 +885,7 @@ function frame() {
 
   /* ---- foreground ---- */
   const crowdO = (1 - smooth(1.05, 1.6, kf)) + smooth(5.6, 6, kf);
-  const deskO = 0; // на екранах окремих позицій передній план прибрано (Mykola 2026-12-20)
+  const deskO = smooth(1.3, 2.1, kf) * (1 - smooth(5.2, 5.8, kf)) * .95;
   fgCrowd.material.opacity = clamp(crowdO, 0, 1) * Math.max(stageOn, kf < 1.6 ? 1 : 0) * (introDone ? 1 : 0); fgDesk.material.opacity = deskO * stageOn;
   ptr.sx += (ptr.nx - ptr.sx) * (1 - Math.exp(-dt * 3)); ptr.sy += (ptr.ny - ptr.sy) * (1 - Math.exp(-dt * 3));
   fgCrowd.position.x = -ptr.sx * .09; fgDesk.position.x = -ptr.sx * .07;
@@ -914,7 +925,7 @@ function frame() {
   pu.uFade.value = 1;
   { // фокус на поточній позиції мерчу, розмиття лише на окремих позиціях
     const pi = clamp(Math.round(kf) - 2, 0, PRODUCTS.length - 1), pr = PRODUCTS[pi];
-    const want = reduce ? 0 : smooth(1.45, 1.9, kf) * (1 - smooth(5.1, 5.55, kf));
+    const want = 0; // DOF вимкнено: Mykola 2026-12-20 попросив мерч як раніше
     pu.uDof.value = lerp(pu.uDof.value, want, 1 - Math.exp(-dt * 4));
     tmpF.set(pr.x, pr.y, 0); pu.uFocus.value = lerp(pu.uFocus.value, camera.position.distanceTo(tmpF), 1 - Math.exp(-dt * 6));
     pu.uNF.value.set(camera.near, camera.far);
@@ -927,4 +938,4 @@ function frame() {
 requestAnimationFrame(frame);
 // re-fit when textures arrive
 manager.onLoad = () => { loaded = true; items.forEach(fit); layout(); };
-window.__hideout = { cart, items, K: () => K, state: () => ({ outT, introDone, loaded }), skip: () => { introSkip = true; } };
+window.__hideout = { cart, items, K: () => K, state: () => ({ outT, introDone, loaded }), skip: () => { introSkip = true; }, fg: () => ({ o: fgCrowd.material.opacity, p: fgCrowd.position.toArray(), s: fgCrowd.scale.toArray(), img: !!(fgCrowd.material.map && fgCrowd.material.map.image), par: !!fgCrowd.parent }) };

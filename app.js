@@ -530,7 +530,7 @@ function setVariant(p, v) {
   const fb = $(`.panel[data-id="${p.id}"] .p-fallback`); if (fb) fb.src = A[v.img];
 }
 
-const center = rig(CONFIG.red, new THREE.Vector3(0, 11.5, 3.4), new THREE.Vector3(0, 0, .8), { angle: .29, power: 500, r: 3.6 });
+const center = rig(CONFIG.red, new THREE.Vector3(0, 11.5, 2.6), new THREE.Vector3(0, 0, 1.2), { angle: .2, power: 560, r: 2.4 });
 const rigs = [center, ...items.flatMap(it => [it.front, it.back])];
 
 /* ---------- smoke ---------- */
@@ -557,7 +557,7 @@ for (let i = 0; i < SM; i++) {
 }
 
 /* ---------- dust lit by beams ---------- */
-const N = mobile ? 4000 : 12000;
+const N = mobile ? 3500 : 9000;
 const dPos = new Float32Array(N * 3), dSeed = new Float32Array(N);
 for (let i = 0; i < N; i++) {
   let p;
@@ -620,6 +620,26 @@ const fpPts = new THREE.Points(fpGeo, fpMat); fpPts.frustumCulled = false; if (F
 const fgCrowd = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: loadTex('fg_crowd'), transparent: true, depthWrite: false, depthTest: false, fog: false, opacity: 0 }));
 const fgDesk = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: loadTex('fg_console'), transparent: true, depthWrite: false, depthTest: false, fog: false, opacity: 0 }));
 fgCrowd.renderOrder = fgDesk.renderOrder = 10; camera.add(fgCrowd, fgDesk);
+// туман на передньому плані екранів мерчу: «сцена в диму», підсвічується курсором
+const fgFog = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false,
+  uniforms: { uSmoke: { value: smokeTex }, uT: { value: 0 }, uO: { value: 0 }, uM: { value: new THREE.Vector2(.5, .5) }, uAsp: { value: 1 }, uC: { value: new THREE.Color(1, .82, .78) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D uSmoke; uniform float uT, uO, uAsp; uniform vec2 uM; uniform vec3 uC; varying vec2 vUv;
+    void main(){
+      vec2 p = vUv * vec2(uAsp, 1.);
+      float n1 = texture2D(uSmoke, p * .32 + vec2(uT * .012, -uT * .004)).r;
+      float n2 = texture2D(uSmoke, p * .6 - vec2(uT * .02, uT * .007)).r;
+      float n3 = texture2D(uSmoke, p * 1.3 + vec2(-uT * .03, uT * .01)).r;
+      float dens = n1 * .6 + n1 * n2 * 1.1 + n3 * .25;
+      float low = 1. - smoothstep(.05, .62, vUv.y);                 // стелиться знизу
+      float side = .55 + .45 * smoothstep(.0, .35, abs(vUv.x - .5)); // густіше по краях, мерч у центрі не тоне
+      vec2 d = (vUv - uM) * vec2(uAsp, 1.); float m = exp(-dot(d, d) * 7.);
+      float a = dens * (low * side * .07 + m * .24 * (.35 + low)) * uO;
+      gl_FragColor = vec4(uC * a + vec3(.8, .12, .1) * m * dens * .06 * uO, 1.);
+    }`,
+}));
+fgFog.renderOrder = 9; camera.add(fgFog);
 
 /* ---------- 3D logo intro ---------- */
 const MARK = [[[23, 9], [29.5, 9], [64.6, 85.5], [58.1, 85.5]], [[43, 9], [49.5, 9], [84, 86], [77.5, 86]], [[43, 9], [49.5, 9], [42, 24], [35.5, 24]], [[25, 48], [76, 48], [81, 58], [13, 58]], [[5, 79], [61, 79], [63, 85.5], [2, 85.5]]];
@@ -682,6 +702,7 @@ function layout() {
   const cw = Math.max(fw * 1.2, fh * 1.4);
   fgCrowd.scale.set(cw, cw * 600 / 2400, 1);
   fgCrowd.position.set(0, -fh / 2 + fgCrowd.scale.y * .3, -fd);   // голови займають лише нижню ~чверть кадру
+  fgFog.scale.set(fw * 1.02, fh * 1.02, 1); fgFog.position.set(0, 0, -fd * .98); fgFog.material.uniforms.uAsp.value = fw / fh;
   fgDesk.scale.set(fw * 1.3, fw * 1.3 * 520 / 2400, 1);
   fgDesk.position.set(0, -fh / 2 + fgDesk.scale.y * .08, -fd);   // менший: видно лише верхній край пульта
 }
@@ -699,7 +720,7 @@ function stageAt(y) {
 function lightState(k) {
   if (k === 0) return { c: 0, f: [0, 0, 0, 0], b: [0, 0, 0, 0], ph: 1 };
   if (k === 1) return { c: 1, f: [0, 0, 0, 0], b: [.55, .55, .55, .55], ph: .13 };
-  if (k === 6) return { c: .75, f: [.85, .85, .85, .85], b: [.9, .9, .9, .9], ph: .2 };
+  if (k === 6) return { c: 1.7, f: [.6, .6, .6, .6], b: [.55, .55, .55, .55], ph: .2 };   // фінал: акцентний червоний промінь на знак
   const n = k - 2;
   return { c: .12, f: [0, 1, 2, 3].map(j => j === n ? 1 : .1), b: [0, 1, 2, 3].map(j => j === n ? 1 : .4), ph: .11 };
 }
@@ -888,6 +909,8 @@ function frame() {
   const deskO = smooth(1.3, 2.1, kf) * (1 - smooth(5.2, 5.8, kf)) * .95;
   fgCrowd.material.opacity = clamp(crowdO, 0, 1) * Math.max(stageOn, kf < 1.6 ? 1 : 0) * (introDone ? 1 : 0); fgDesk.material.opacity = deskO * stageOn;
   ptr.sx += (ptr.nx - ptr.sx) * (1 - Math.exp(-dt * 3)); ptr.sy += (ptr.ny - ptr.sy) * (1 - Math.exp(-dt * 3));
+  { const fu = fgFog.material.uniforms; fu.uT.value = time; fu.uM.value.set(ptr.x / vw, 1 - ptr.y / vh);
+    fu.uO.value = smooth(1.4, 1.9, kf) * (1 - smooth(5.2, 5.6, kf)) * stageOn; }
   fgCrowd.position.x = -ptr.sx * .09; fgDesk.position.x = -ptr.sx * .07;
 
   /* ---- HTML: continuous fades + parallax ---- */
